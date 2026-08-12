@@ -15,7 +15,7 @@ whole_note_max = 8000
 [embedding]
 provider = "ollama"
 model = "nomic-embed-text"
-base_url = "http://127.0.0.1:11434"
+base_url = "http://10.0.1.200:11434"
 vector_size = 768
 sparse = true
 

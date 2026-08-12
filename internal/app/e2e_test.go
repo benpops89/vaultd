@@ -19,7 +19,8 @@ import (
 )
 
 // E2E against real providers:
-// VAULTD_E2E=1 QDRANT_URL=http://127.0.0.1:6334 go test ./internal/app/ -run E2E -v
+// VAULTD_E2E=1 QDRANT_URL=http://127.0.0.1:6334 \
+//   VAULTD_OLLAMA_URL=http://10.0.1.200:11434 go test ./internal/app/ -run E2E -v
 func TestE2EWriteSearchOwnershipTransfer(t *testing.T) {
 	if os.Getenv("VAULTD_E2E") == "" {
 		t.Skip("VAULTD_E2E not set; skipping real-provider E2E")
@@ -27,6 +28,14 @@ func TestE2EWriteSearchOwnershipTransfer(t *testing.T) {
 	url := os.Getenv("QDRANT_URL")
 	if url == "" {
 		t.Skip("QDRANT_URL not set")
+	}
+	ollamaURL := os.Getenv("VAULTD_OLLAMA_URL")
+	if ollamaURL == "" {
+		ollamaURL = "http://127.0.0.1:11434"
+	}
+	model := os.Getenv("VAULTD_EMBED_MODEL")
+	if model == "" {
+		model = "nomic-embed-text"
 	}
 	ctx := context.Background()
 
@@ -38,8 +47,8 @@ func TestE2EWriteSearchOwnershipTransfer(t *testing.T) {
 	}
 	defer reg.Close()
 	prov, err := embed.New(config.EmbeddingConfig{
-		Provider: "ollama", Model: "nomic-embed-text",
-		BaseURL: "http://127.0.0.1:11434", VectorSize: 768,
+		Provider: "ollama", Model: model,
+		BaseURL: ollamaURL, VectorSize: 768,
 	})
 	if err != nil {
 		t.Fatal(err)
