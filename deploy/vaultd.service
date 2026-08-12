@@ -1,0 +1,13 @@
+[Unit]
+Description=vaultd - AI second brain daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/vaultd --config %h/.config/vaultd/config.toml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
