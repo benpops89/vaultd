@@ -106,7 +106,7 @@ func (c *Config) applyDefaults() {
 		c.Embedding.VectorSize = 768
 	}
 	if c.Qdrant.URL == "" {
-		c.Qdrant.URL = "http://127.0.0.1:6333"
+		c.Qdrant.URL = "http://127.0.0.1:6334"
 	}
 	if c.Qdrant.Collection == "" {
 		c.Qdrant.Collection = "vaultd"
