@@ -54,3 +54,19 @@ idempotent.
 - Unit: `go test ./...`
 - Qdrant integration: `QDRANT_URL=http://127.0.0.1:6334 go test ./internal/vectordb/ -v`
 - E2E (real providers): `VAULTD_E2E=1 QDRANT_URL=http://127.0.0.1:6334 go test ./internal/app/ -run E2E -v`
+
+## Docker
+
+Run the whole stack (vaultd + Qdrant) with compose:
+
+```bash
+cp deploy/config.docker.example.toml config.toml   # container paths, LAN ollama
+echo "VAULT_PATH=$HOME/Documents/vault" >> .env
+echo "VAULTD_TOKEN_CLAUDE=<secret>"     >> .env
+docker compose up -d --build
+```
+
+- API published on `127.0.0.1:8377` only; bearer auth still required.
+- The vault is bind-mounted read-write; notes written by AI are owned by your host UID (`user:` in compose).
+- Index state persists in the `vaultd-state` volume; Qdrant data in `qdrant-data`.
+- Managing Qdrant elsewhere (e.g. ansible)? Remove the `qdrant` service and point `qdrant.url` at that host.
