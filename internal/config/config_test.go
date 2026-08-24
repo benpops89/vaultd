@@ -92,6 +92,70 @@ func TestValidateRelPath(t *testing.T) {
 	}
 }
 
+func TestLoadSnakeCaseKeys(t *testing.T) {
+	// Regression: snake_case TOML keys must decode into struct fields
+	// (requires explicit toml tags; field-name matching ignores underscores).
+	path := writeTemp(t, "full.toml", `
+[server]
+host = "0.0.0.0"
+port = 9000
+
+[vault]
+path = "/v"
+include_folders = ["Areas"]
+extensions = [".md", ".txt"]
+
+[index]
+chunk_chars = 1000
+overlap_chars = 50
+whole_note_max = 2000
+
+[embedding]
+provider = "openai"
+model = "text-embedding-3-small"
+base_url = "http://10.0.1.200:11434"
+vector_size = 1536
+sparse = false
+api_key = "sk-x"
+
+[qdrant]
+url = "http://qdrant:6334"
+collection = "custom"
+
+[storage]
+registry = "/tmp/reg.db"
+
+[[agents]]
+id = "claude"
+token = "tok"
+`)
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Server.Host != "0.0.0.0" || cfg.Server.Port != 9000 {
+		t.Errorf("server = %+v", cfg.Server)
+	}
+	if len(cfg.Vault.IncludeFolders) != 1 || cfg.Vault.IncludeFolders[0] != "Areas" {
+		t.Errorf("include_folders lost: %v", cfg.Vault.IncludeFolders)
+	}
+	if len(cfg.Vault.Extensions) != 2 {
+		t.Errorf("extensions lost: %v", cfg.Vault.Extensions)
+	}
+	if cfg.Index.ChunkChars != 1000 || cfg.Index.OverlapChars != 50 || cfg.Index.WholeNoteMax != 2000 {
+		t.Errorf("index keys lost: %+v", cfg.Index)
+	}
+	if cfg.Embedding.BaseURL != "http://10.0.1.200:11434" || cfg.Embedding.VectorSize != 1536 || cfg.Embedding.Sparse {
+		t.Errorf("embedding keys lost: %+v", cfg.Embedding)
+	}
+	if cfg.Qdrant.URL != "http://qdrant:6334" || cfg.Qdrant.Collection != "custom" {
+		t.Errorf("qdrant keys lost: %+v", cfg.Qdrant)
+	}
+	if cfg.Storage.Registry != "/tmp/reg.db" {
+		t.Errorf("registry lost: %+v", cfg.Storage)
+	}
+}
+
 func TestLoadValidationErrors(t *testing.T) {
 	path := writeTemp(t, "bad.toml", `
 [vault]

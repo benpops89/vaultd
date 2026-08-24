@@ -1,0 +1,39 @@
+# vaultd + Qdrant stack.
+#
+# Setup:
+#   cp deploy/config.docker.example.toml config.toml   # edit as needed
+#   echo "VAULT_PATH=$HOME/Documents/vault"  >> .env
+#   echo "VAULTD_TOKEN_CLAUDE=<secret>"      >> .env
+#   docker compose up -d
+#
+# If you manage Qdrant elsewhere (e.g. ansible), delete the qdrant service
+# below and point vault.path's qdrant.url at that host instead.
+
+services:
+  vaultd:
+    build: .
+    image: vaultd
+    restart: unless-stopped
+    user: "1000:1000" # your host UID/GID so written notes are owned by you
+    ports:
+      - "127.0.0.1:8377:8377" # API on loopback only; auth still required
+    volumes:
+      - ${VAULT_PATH:?set VAULT_PATH in .env}:/vault
+      - ./config.toml:/etc/vaultd/config.toml:ro
+      - vaultd-state:/state
+    environment:
+      - VAULTD_TOKEN_CLAUDE=${VAULTD_TOKEN_CLAUDE:?set VAULTD_TOKEN_CLAUDE in .env}
+    depends_on:
+      - qdrant
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    volumes:
+      - qdrant-data:/qdrant/storage
+    # Not published to the host by default; vaultd reaches it over the
+    # compose network at http://qdrant:6334.
+
+volumes:
+  vaultd-state:
+  qdrant-data:

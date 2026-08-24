@@ -22,43 +22,43 @@ type Config struct {
 }
 
 type ServerConfig struct {
-	Host string
-	Port int
+	Host string `toml:"host"`
+	Port int    `toml:"port"`
 }
 
 type VaultConfig struct {
-	Path           string
-	IncludeFolders []string
-	Extensions     []string
+	Path           string   `toml:"path"`
+	IncludeFolders []string `toml:"include_folders"`
+	Extensions     []string `toml:"extensions"`
 }
 
 type IndexConfig struct {
-	ChunkChars   int
-	OverlapChars int
-	WholeNoteMax int
+	ChunkChars   int `toml:"chunk_chars"`
+	OverlapChars int `toml:"overlap_chars"`
+	WholeNoteMax int `toml:"whole_note_max"`
 }
 
 type EmbeddingConfig struct {
-	Provider   string
-	Model      string
-	BaseURL    string
-	VectorSize int
-	Sparse     bool
-	APIKey     string
+	Provider   string `toml:"provider"`
+	Model      string `toml:"model"`
+	BaseURL    string `toml:"base_url"`
+	VectorSize int    `toml:"vector_size"`
+	Sparse     bool   `toml:"sparse"`
+	APIKey     string `toml:"api_key"`
 }
 
 type QdrantConfig struct {
-	URL        string
-	Collection string
+	URL        string `toml:"url"`
+	Collection string `toml:"collection"`
 }
 
 type StorageConfig struct {
-	Registry string
+	Registry string `toml:"registry"`
 }
 
 type AgentConfig struct {
-	ID    string
-	Token string
+	ID    string `toml:"id"`
+	Token string `toml:"token"`
 }
 
 var ErrInvalidPath = errors.New("path is not a valid vault-relative note path")

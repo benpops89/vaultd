@@ -1,3 +1,5 @@
 registry.db
 *.db
 /dist/
+config.toml
+.env

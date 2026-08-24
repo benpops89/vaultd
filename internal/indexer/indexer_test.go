@@ -157,6 +157,18 @@ func TestWriteNoteOverwritesAIOwned(t *testing.T) {
 	}
 }
 
+func TestWriteNoteCreatesMissingParentDirs(t *testing.T) {
+	h := newHarness(t)
+	// Areas/Vitality/Deep exists, but Deep2 does not
+	_, err := h.ix.WriteNote(context.Background(), "Projects/New/Deep/note.md", "content", NoteMetadata{}, "claude")
+	if err != nil {
+		t.Fatal(err) // parent dirs created automatically
+	}
+	if _, err := os.Stat(filepath.Join(h.vault, "Projects", "New", "Deep", "note.md")); err != nil {
+		t.Fatalf("file not written: %v", err)
+	}
+}
+
 func TestIndexPathNoOpWhenHashMatches(t *testing.T) {
 	h := newHarness(t)
 	ctx := context.Background()

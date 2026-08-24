@@ -1,0 +1,27 @@
+# Container-path config for docker-compose.yml.
+# Copy to ./config.toml (repo root) and adjust. Tokens come from .env via env:.
+
+[vault]
+path = "/vault"
+
+[server]
+host = "0.0.0.0" # must listen on all interfaces inside the container
+port = 8377
+
+[qdrant]
+url = "http://qdrant:6334" # compose service name
+collection = "vaultd"
+
+[embedding]
+provider = "ollama"
+model = "nomic-embed-text"
+base_url = "http://10.0.1.200:11434" # LAN ollama - reachable from container
+vector_size = 768
+sparse = true
+
+[storage]
+registry = "/state/registry.db"
+
+[[agents]]
+id = "claude"
+token = "env:VAULTD_TOKEN_CLAUDE"

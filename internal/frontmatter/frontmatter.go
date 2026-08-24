@@ -63,6 +63,7 @@ func Parse(data []byte) (Frontmatter, []byte, error) {
 }
 
 // Marshal renders frontmatter (managed keys first, then Fields) plus body.
+// If there is nothing to render, the frontmatter block is omitted entirely.
 func Marshal(fm Frontmatter, body []byte) ([]byte, error) {
 	raw := map[string]any{}
 	if fm.GeneratedBy != "" {
@@ -76,6 +77,9 @@ func Marshal(fm Frontmatter, body []byte) ([]byte, error) {
 	}
 	for k, v := range fm.Fields {
 		raw[k] = v
+	}
+	if len(raw) == 0 {
+		return bytes.TrimLeft(body, "\n"), nil
 	}
 	var buf bytes.Buffer
 	buf.WriteString("---\n")

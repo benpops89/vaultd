@@ -93,6 +93,20 @@ func TestMarshalRoundTripPreservesCustomFields(t *testing.T) {
 	}
 }
 
+func TestStripLastKeyDropsEmptyBlock(t *testing.T) {
+	data := []byte("---\ngenerated-by: claude\n---\n# Body only\n")
+	out, err := StripGeneratedBy(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(out), "{}") || strings.HasPrefix(string(out), "---") {
+		t.Errorf("empty frontmatter block not dropped: %q", out)
+	}
+	if !strings.Contains(string(out), "# Body only") {
+		t.Errorf("body lost: %q", out)
+	}
+}
+
 func TestStripGeneratedBy(t *testing.T) {
 	out, err := StripGeneratedBy([]byte(sample))
 	if err != nil {

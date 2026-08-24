@@ -1,0 +1,8 @@
+.git
+docs
+deploy
+*.md
+mise.toml
+config.toml
+.env
+/tmp

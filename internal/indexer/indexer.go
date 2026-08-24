@@ -347,8 +347,12 @@ func sha256Hex(data []byte) string {
 }
 
 // writeAtomic writes via temp file + rename so watchers see one clean event.
+// Parent directories are created if missing.
 func writeAtomic(abs string, data []byte) error {
 	dir := filepath.Dir(abs)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
 	tmp, err := os.CreateTemp(dir, ".vaultd-tmp-*")
 	if err != nil {
 		return err
