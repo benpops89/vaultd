@@ -216,3 +216,13 @@ docs/superpowers/      design spec + implementation plan
 The full design rationale — threat model, ownership rules, indexing pipeline,
 and failure handling — lives in the
 [design spec](docs/superpowers/specs/2026-08-10-vaultd-design.md).
+
+---
+
+<div align="center">
+
+Made with ❤️ and [Superpowers](https://github.com/obra/superpowers)
+
+*brainstormed · specified · planned · built test-first*
+
+</div>
